@@ -1,35 +1,45 @@
-# React + TypeScript + Vite
+# semin.log
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite로 만든 한국어 개인 블로그입니다.
 
-Currently, two official plugins are available:
+## 기능
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 글 목록: 최신 글 하이라이트, 검색, 카테고리·태그 필터 (URL 쿼리 동기화)
+- 글 상세: 본문 서식(제목·인용·목록·코드), 목차, 이전/다음 글, 링크 복사
+- 소개 페이지, 404 페이지, 루트 `HydrateFallback` 로딩 화면
+- 다크 모드: 루트 `loader`/`action`으로 localStorage 상태를 읽고 토글 (`<Form>` 제출 후 로더 재검증), `useState` 미사용
+- `gh-pages` 배포를 위한 상대 경로(`base: "./"`) + 해시 라우팅
 
-## React Compiler
+## 실행
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+```bash
+npm run build
+npm run lint
+```
+
+`git push` 시 `.husky/pre-push`가 빌드 후 `dist/`를 `gh-pages`에 배포합니다.
+
+## 글 추가하기
+
+`src/data/posts.ts`의 `POSTS` 배열에 새 글을 추가하면 됩니다. 배열 순서가 최신 글 순서이며, 본문은 `Block` 타입의 배열로 작성합니다.
+
+```ts
+{
+  slug: "my-new-post",
+  title: "새 글 제목",
+  excerpt: "목록에 표시될 짧은 요약",
+  date: "2026-12-27",
+  category: "개발",
+  tags: ["React", "기록"],
+  readingMinutes: 3,
+  content: [
+    { type: "heading", text: "소제목" },
+    { type: "paragraph", text: "본문 문장" },
+  ],
+}
+```
