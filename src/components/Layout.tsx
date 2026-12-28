@@ -1,10 +1,14 @@
-import { useEffect } from "react";
-import { Form, Link, NavLink, Outlet, useLoaderData } from "react-router";
+import { Link, NavLink, Outlet, useFetcher, useLoaderData } from "react-router";
 
 const YEAR = new Date().getFullYear();
 const STORAGE_KEY = "semin-log-theme";
 
 type Theme = "light" | "dark";
+
+const applyTheme = (theme: Theme): Theme => {
+  document.documentElement.classList.toggle("dark", theme === "dark");
+  return theme;
+};
 
 const readTheme = (): Theme => {
   try {
@@ -14,7 +18,7 @@ const readTheme = (): Theme => {
   }
 };
 
-export const loader = () => ({ theme: readTheme() });
+export const loader = () => ({ theme: applyTheme(readTheme()) });
 
 export const action = () => {
   const next: Theme = readTheme() === "dark" ? "light" : "dark";
@@ -23,16 +27,13 @@ export const action = () => {
   } catch {
     // 저장소를 사용할 수 없는 환경에서는 무시한다.
   }
-  return { theme: next };
+  return { theme: applyTheme(next) };
 };
 
 const Layout = () => {
   const { theme } = useLoaderData<typeof loader>();
+  const fetcher = useFetcher();
   const isDark = theme === "dark";
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
-  }, [isDark]);
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
@@ -73,7 +74,7 @@ const Layout = () => {
             >
               소개
             </NavLink>
-            <Form method="post" action="/">
+            <fetcher.Form method="post" action="/">
               <button
                 type="submit"
                 aria-label={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
@@ -109,7 +110,7 @@ const Layout = () => {
                   </svg>
                 )}
               </button>
-            </Form>
+            </fetcher.Form>
           </nav>
         </div>
       </header>

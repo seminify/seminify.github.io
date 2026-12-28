@@ -7,7 +7,7 @@ React + TypeScript + Vite로 만든 한국어 개인 블로그입니다.
 - 글 목록: 최신 글 하이라이트, 검색, 카테고리·태그 필터 (URL 쿼리 동기화)
 - 글 상세: 본문 서식(제목·인용·목록·코드), 목차, 이전/다음 글, 링크 복사
 - 소개 페이지, 404 페이지, 루트 `HydrateFallback` 로딩 화면
-- 다크 모드: 루트 `loader`/`action`으로 localStorage 상태를 읽고 토글 (`<Form>` 제출 후 로더 재검증), `useState` 미사용
+- 다크 모드·링크 복사: `loader`/`action`으로 상태 처리 (`<fetcher.Form>` 제출 후 로더 재검증), `useState`·`useEffect` 미사용
 - `gh-pages` 배포를 위한 상대 경로(`base: "./"`) + 해시 라우팅
 
 ## 실행

@@ -1,8 +1,9 @@
-import { useEffect } from "react";
 import {
   Link,
+  useFetcher,
   useLoaderData,
-  useSearchParams,
+  useRevalidator,
+  type ActionFunctionArgs,
   type LoaderFunctionArgs,
 } from "react-router";
 import {
@@ -11,6 +12,11 @@ import {
   getPost,
   type Block,
 } from "../../../data/posts";
+
+const COPIED_DURATION = 2000;
+
+let copiedSlug: string | null = null;
+let resetTimer: number | undefined;
 
 const PostBody = ({ blocks }: { blocks: Block[] }) => (
   <div className="post-body">
@@ -51,26 +57,28 @@ const PostBody = ({ blocks }: { blocks: Block[] }) => (
   </div>
 );
 
-export const loader = ({ params, request }: LoaderFunctionArgs) => {
-  const url = new URL(request.url);
-  return {
-    post: getPost(params.slug ?? ""),
-    copied: url.searchParams.get("copied") === "1",
-  };
+export const loader = ({ params }: LoaderFunctionArgs) => ({
+  post: getPost(params.slug ?? ""),
+  copied: copiedSlug !== null && copiedSlug === params.slug,
+});
+
+export const action = async ({ params }: ActionFunctionArgs) => {
+  const slug = params.slug ?? "";
+  try {
+    await navigator.clipboard.writeText(
+      `${window.location.origin}/posts/${slug}`,
+    );
+    copiedSlug = slug;
+  } catch {
+    copiedSlug = null;
+  }
+  return null;
 };
 
 export const Component = () => {
   const { post, copied } = useLoaderData<typeof loader>();
-  const [, setParams] = useSearchParams();
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(
-      () => setParams({}, { replace: true }),
-      2000,
-    );
-    return () => window.clearTimeout(timer);
-  }, [copied, setParams]);
+  const fetcher = useFetcher();
+  const revalidator = useRevalidator();
 
   if (!post) {
     return (
@@ -140,22 +148,23 @@ export const Component = () => {
               </Link>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={async () => {
-              const url = new URL(window.location.href);
-              url.searchParams.delete("copied");
-              try {
-                await navigator.clipboard.writeText(url.toString());
-                setParams({ copied: "1" }, { replace: true });
-              } catch {
-                setParams({}, { replace: true });
-              }
+          <fetcher.Form
+            method="post"
+            onSubmit={() => {
+              window.clearTimeout(resetTimer);
+              resetTimer = window.setTimeout(() => {
+                copiedSlug = null;
+                revalidator.revalidate();
+              }, COPIED_DURATION);
             }}
-            className="cursor-pointer text-xs text-muted transition-colors hover:text-accent"
           >
-            {copied ? "링크 복사됨 ✓" : "링크 복사"}
-          </button>
+            <button
+              type="submit"
+              className="cursor-pointer text-xs text-muted transition-colors hover:text-accent"
+            >
+              {copied ? "링크 복사됨 ✓" : "링크 복사"}
+            </button>
+          </fetcher.Form>
         </div>
       </header>
 
